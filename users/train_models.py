@@ -11,6 +11,9 @@ from sklearn.tree import DecisionTreeClassifier
 from sklearn.ensemble import RandomForestClassifier, VotingClassifier
 from sklearn.naive_bayes import GaussianNB
 from sklearn.linear_model import LogisticRegression
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.svm import SVC
+from xgboost import XGBClassifier
 
 from django.conf import settings
 
@@ -85,10 +88,16 @@ def train_models():
             random_state=42
         ),
         "NaiveBayes": GaussianNB(),
-        "LogisticRegression": LogisticRegression(
-            max_iter=800,
-            n_jobs=-1
-        )
+        "LogisticRegression": LogisticRegression(max_iter=800),
+        "KNN": KNeighborsClassifier(n_neighbors=5),
+        "SVM": SVC(probability=True, kernel='rbf'),
+        "XGBoost": XGBClassifier(
+            n_estimators=200,
+            max_depth=30,
+            learning_rate=0.1,
+            random_state=42,
+            eval_metric='mlogloss'
+        ),
     }
 
     model_instances = []

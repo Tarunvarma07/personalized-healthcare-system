@@ -159,9 +159,13 @@ label_encoders = joblib.load("media/label_encoders.pkl")
 disease_encoder = joblib.load("media/disease_encoder.pkl")
 
 # Configure Gemini API for Generative AI predictions
-API_KEY = 'AIzaSyCRbSKELoZT7P1mPn0Ikftr82IsgZTBSpw'
-genai.configure(api_key=API_KEY)
-gemini_model = genai.GenerativeModel('gemini-3-flash-preview')
+import os as _os
+API_KEY = _os.environ.get('GEMINI_API_KEY')  # set it in .env; never hardcode or commit it
+if API_KEY:
+    genai.configure(api_key=API_KEY)
+    gemini_model = genai.GenerativeModel('gemini-3-flash-preview')
+else:
+    gemini_model = None  # Generative AI features report a clear message instead of crashing
 
 # Disease to precautions mapping (ML-based)
 DISEASE_PRECAUTIONS = {
@@ -387,6 +391,8 @@ def generative_ai_prediction(request):
                     f"Add disclaimer at end."
                 )
 
+                if gemini_model is None:
+                    raise RuntimeError('GEMINI_API_KEY environment variable is not set.')
                 response = gemini_model.generate_content(prompt)
                 analysis = response.text
 
@@ -433,6 +439,8 @@ def chatbot_question(request):
                 )
 
                 # Get response from Gemini
+                if gemini_model is None:
+                    raise RuntimeError('GEMINI_API_KEY environment variable is not set.')
                 response = gemini_model.generate_content(prompt)
                 answer = response.text
 
